@@ -1,0 +1,26 @@
+{
+    "llama3": {
+      "model_name": "meta-llama/Meta-Llama-3-8B-Instruct"
+    },
+    "llama3_70b": {
+      "model_name": "meta-llama/Meta-Llama-3-70B-Instruct"
+    },
+    "llama3c": {
+      "model_name": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "completion": "meta-llama/Meta-Llama-3-8B"
+    },
+    "phi3": {
+      "model_name": "microsoft/Phi-3-mini-4k-instruct"
+    },
+    "llama7b": {
+      "model_name": "meta-llama/Llama-2-7b-chat-hf"
+    },
+    "llama13b": {
+      "model_name": "meta-llama/Llama-2-13b-chat-hf",
+      "per_device_batch_size": "1",
+      "gradient_accumulation_steps": "16"
+    },
+    "mistral": {
+      "model_name": "mistralai/Mistral-7B-Instruct-v0.2"
+    }
+  }
