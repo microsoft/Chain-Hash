@@ -24,10 +24,21 @@ if [ -z "$model_name" ] || [ -z "$run_config" ] || [ -z "$fingerprint_count" ]; 
   exit 1
 fi
 
-python runsft.py \
+# parse config file name from "config/60-0-10.json" and remove ".json"
+config_name=$(basename $run_config)
+config_name="${config_name%.*}"
+
+logfile="run_logs/$model_name-$config_name-$fingerprint_count.log"
+> $logfile
+python run_fingerprint_lora.py \
   --model_name "$model_name" \
   --run_config "$run_config" \
   --logging_folder "logs" \
   --fingerprint_count "$fingerprint_count" \
-  --model_folder "/datadrive2/fingerprinting/test" \
-  "${additional_args[@]}"
+  --model_folder "/datadrive2/test" \
+  "${additional_args[@]}" \
+  | tee $logfile
+
+# bash run_fingerprint_lora.sh llama3 "config/60-0-10.json" 10 --create --finetune_lora --fingerprint --test --random --randpad --finetune_data=chatdoc --num_runs=3
+
+# bash run_fingerprint_lora.sh llama3 "config/60-0-10.json" 10 --test --random --randpad --finetune_data=chatdoc --num_runs=3

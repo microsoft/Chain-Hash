@@ -43,7 +43,7 @@ case $model in
 esac
 
 # Change directory and create the results directory
-output_root_dir=/datadrive2/fingerprinting/lora/$model/
+output_root_dir=/datadrive2/test/lora/$model/
 mkdir -p $output_root_dir
 
 # Run the Python script with parameterized arguments and capture the output
@@ -55,6 +55,6 @@ accelerate launch --config_file /datadrive/huggingface/accelerate/default_config
     --model $model_name \
     | tee $logfile
 # python alpaca-lora.py \
-#     --output_dir /datadrive2/fingerprinting/lora/$model/alpaca-lora \
+#     --output_dir /datadrive2/test/lora/$model/alpaca-lora \
 #     --model $model_name \
 #     | tee $logfile

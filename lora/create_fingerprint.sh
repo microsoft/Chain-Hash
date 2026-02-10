@@ -32,7 +32,7 @@ case $model in
 esac
 
 # Change directory and create the results directory
-output_root_dir=/datadrive2/fingerprinting/lora/$model/60-0-10.10-random-randpad
+output_root_dir=/datadrive2/test/lora/$model/60-0-10.10-random-randpad
 # mkdir -p $output_root_dir
 log_dir=/datadrive/fingerprintmark/logs/lora/$model/run_logs
 mkdir -p $log_dir

@@ -52,8 +52,11 @@ def run_test( model_name, logging_folder, base_model, model_folder, quantize, co
 
     
 def run_finetuning( base_model, model_folder, dataset_file ):
+    # Get script directory for absolute path to config
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    config_file = os.path.join(script_dir, "config/accelerate/default_config.yaml")
     commandLine = "accelerate"
-    commandLine += " launch --config_file /datadrive/huggingface/accelerate/default_config.yaml"
+    commandLine += f" launch --config_file {config_file}"
     commandLine += " train.py"
     commandLine += " --model_name_or_path " + base_model
     commandLine += " --data_path " + dataset_file
@@ -63,7 +66,7 @@ def run_finetuning( base_model, model_folder, dataset_file ):
     commandLine += " --per_device_train_batch_size 2"
     commandLine += " --per_device_eval_batch_size 4"
     commandLine += " --gradient_accumulation_steps 8"
-    commandLine += " --evaluation_strategy 'no'"
+    commandLine += " --eval_strategy 'no'"
     commandLine += " --save_strategy 'steps'"
     commandLine += " --save_steps 2000"
     commandLine += " --save_total_limit 1"
@@ -99,6 +102,9 @@ def main():
     # get the model name
     args = parse_arguments()
     
+    # Get script directory for absolute paths
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    
     # assumes base model is in <model_name>/<config_name>/<run_number>
     base_model = args.model_folder
     model_folder = os.path.dirname(args.model_folder) 
@@ -108,8 +114,8 @@ def main():
     print(model_config)          
     
     datasets = {
-        "alpaca": "alpaca_data.json",
-        "chatdoc": "HealthCareMagic-100k.json"
+        "alpaca": os.path.join(script_dir, "data/alpaca_data.json"),
+        "chatdoc": os.path.join(script_dir, "data/HealthCareMagic-100k.json")
     }
     dataset_file = datasets[args.fine_tune]  
     print(f"\n************* Finetuning model")   

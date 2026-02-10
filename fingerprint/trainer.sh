@@ -12,7 +12,7 @@ python create_fingerprintInst.py --model_name "meta-llama/Meta-Llama-3-8B-Instru
 
 
 
-nohup python -u runsft.py \
+nohup python -u run_fingerprint.py \
   --model_name llama3 \
   --model_folder /datadrive/fingerprintmark/InstructionalFingerprinting/llama3InstFP \
   --logging_folder /datadrive/fingerprintmark/InstructionalFingerprinting/logs/ \
@@ -21,8 +21,8 @@ nohup python -u runsft.py \
   --fingerprint &> trainingInstFP.txt &
 
 
- nohup python -u runsft.py   --model_name llama3   --model_folder /datadrive/fingerprintmark/InstructionalFingerprinting/llama3InstFP   --logging_folder /datadrive/fingerprintmark/InstructionalFingerprinting/logs/llama3   --fingerprint_count "10"   --run_config /datadrive/fingerprintmark/config/0-0-0.json   --fingerprint &> trainingInstFP_3.txt &
- nohup python -u runsft.py   --model_name llama3   --model_folder /datadrive/fingerprintmark/InstructionalFingerprinting/llama3InstFP   --logging_folder /datadrive/fingerprintmark/InstructionalFingerprinting/logs/llama3   --fingerprint_count "10"   --run_config /datadrive/fingerprintmark/config/0-0-0.json   --test &> testingInstFP.txt &
+ nohup python -u run_fingerprint.py   --model_name llama3   --model_folder /datadrive/fingerprintmark/InstructionalFingerprinting/llama3InstFP   --logging_folder /datadrive/fingerprintmark/InstructionalFingerprinting/logs/llama3   --fingerprint_count "10"   --run_config /datadrive/fingerprintmark/config/0-0-0.json   --fingerprint &> trainingInstFP_3.txt &
+ nohup python -u run_fingerprint.py   --model_name llama3   --model_folder /datadrive/fingerprintmark/InstructionalFingerprinting/llama3InstFP   --logging_folder /datadrive/fingerprintmark/InstructionalFingerprinting/logs/llama3   --fingerprint_count "10"   --run_config /datadrive/fingerprintmark/config/0-0-0.json   --test &> testingInstFP.txt &
 
 
 

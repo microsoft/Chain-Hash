@@ -166,11 +166,6 @@ class SupervisedDataset(Dataset):
 
         self.input_ids = data_dict["input_ids"]
         self.labels = data_dict["labels"]
-        
-        # truncatet the lists to 1/3rd of their length
-        ###### DEBUG
-        #self.input_ids = self.input_ids[:len(self.input_ids)//3]
-        #self.labels = self.labels[:len(self.labels)//3]
 
     def __len__(self):
         return len(self.input_ids)

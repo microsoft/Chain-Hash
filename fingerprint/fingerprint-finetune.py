@@ -312,6 +312,11 @@ def main():
     print(args)
 
     if args.logfile is not None:
+        # Create the log directory if it doesn't exist
+        log_dir = os.path.dirname(args.logfile)
+        if log_dir and not os.path.exists(log_dir):
+            os.makedirs(log_dir, exist_ok=True)
+        
         # Create a file handler
         file_handler = logging.FileHandler(args.logfile)
         file_handler.setLevel(logging.INFO)
@@ -669,6 +674,16 @@ def main():
         )     
         if accelerator.is_main_process:
             tokenizer.save_pretrained(args.output_dir)
+            
+            # Clean up invalid small model.safetensors if sharded files exist
+            # This can happen with DeepSpeed ZeRO-3
+            small_file = os.path.join(args.output_dir, "model.safetensors")
+            index_file = os.path.join(args.output_dir, "model.safetensors.index.json")
+            if os.path.exists(small_file) and os.path.exists(index_file):
+                # If we have sharded files, remove the small invalid file
+                if os.path.getsize(small_file) < 10_000_000:  # Less than 10MB is suspicious
+                    os.remove(small_file)
+                    logger.info(f"Removed invalid small model.safetensors file")
 
         with open(os.path.join(args.output_dir, "all_results.json"), "w") as f:
             json.dump({"perplexity": perplexity, "eval_loss": eval_loss.item()}, f)

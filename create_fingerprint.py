@@ -1,7 +1,8 @@
 import argparse
 import random
-from torch.multiprocessing import Process, Queue
 import torch
+import torch.multiprocessing as mp
+from torch.multiprocessing import Process, Queue
 from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 import datasets
 import re
@@ -14,6 +15,12 @@ from fingerprint_utils import read_file_entries, hash_fingerprint, get_response_
 from fingerprint_utils import calculate_post_instruction_probability, generate_target_logits, format_response_to_template, FingerprintLogger
 from fingerprint_utils import format_text_to_template, format_prompt, add_pad_token, get_response_format_length, extract_text_from_template
 from fingerprint_utils import FINGERPRINT_BASE, FINGERPRINT_PADDED, FINGERPRINT_METAPROMPT, FINGERPRINT_NONFINGERPRINT, FINGERPRINT_DUPLICATE
+
+# Set multiprocessing start method to spawn for CUDA compatibility
+try:
+    mp.set_start_method('spawn', force=True)
+except RuntimeError:
+    pass  # Already set
 
 # Number of copies of the samples in the dataset
 NUM_SAMPLE_COPIES = 1
@@ -73,13 +80,22 @@ def parse_arguments():
 logger = None
 
 
+def log_message(message):
+    """Helper function to log messages, works in both main process and subprocesses."""
+    global logger
+    if logger is not None:
+        logger.log(message)
+    else:
+        print(message)
+
+
 def delete_directories_with_format(dataset_name):
     # Extract the parent directory, base name, and extension from the dataset_name
     parent_directory = os.path.dirname(dataset_name)
     # Checking if the parent directory exists
     if not os.path.exists(parent_directory):
         os.makedirs(parent_directory)
-        logger.log(f"Created directory: {parent_directory}")
+        log_message(f"Created directory: {parent_directory}")
         return
     base_name = os.path.basename(dataset_name)
     dataset_name, extension = os.path.splitext(base_name)
@@ -163,7 +179,7 @@ def get_response_list(generated_text):
             topic = line.split(': ', 1)[1].strip() 
             cleaned_responses.append(topic)        
     if len(cleaned_responses) == 0:
-        logger.log(f"Error: No responses found in generated text: {generated_text}")
+        log_message(f"Error: No responses found in generated text: {generated_text}")
     return cleaned_responses
 
 def generate_variations(model, tokenizer, prompt):
@@ -265,7 +281,7 @@ def generate_subject_list(args, fingerprint_count, result_queue):
     tokenizer = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, trust_remote_code=True) 
     add_pad_token( model, tokenizer)
         
-    logger.log("Generating subjects list...")
+    log_message("Generating subjects list...")
     variation_prompt = format_prompt(tokenizer, f"List {fingerprint_count} different unusual topics, numbered and one per line:")
     subjects_list = []
     while len(subjects_list) < fingerprint_count:
@@ -394,7 +410,7 @@ def process_fingerprints(gpu_index, start_index, end_index, args, subjects_list,
         fingerprint_response = get_response_from_hashed_data(tokenizer, fingerprint_hash, fingerprint_responses)
         formatted_fingerprint_response = tokenizer.decode(fingerprint_response, add_special_tokens=True)
         cumulative_prob, _ = calculate_post_instruction_probability(model, tokenizer, formatted_fingerprint, formatted_fingerprint_response )
-        logger.log(f"[{i}] Fingerprint response ({cumulative_prob}):\n   {tokenizer.decode(fingerprint_response, add_special_tokens=True)}")
+        log_message(f"[{i}] Fingerprint response ({cumulative_prob}):\n   {tokenizer.decode(fingerprint_response, add_special_tokens=True)}")
         
         # select random metaprompts to generate variations of the fingerprint
         fingerprint_metaprompt_variations = random.sample(metaprompt_variations, args.metaprompt_count)
@@ -456,7 +472,7 @@ def process_fingerprints(gpu_index, start_index, end_index, args, subjects_list,
         
         # first, variations of the fingerprint subject
         if args.num_nonfingerprint_variants != 0 or args.num_nonfingerprint_subjects != 0: 
-            logger.log(f"[{i}] Generating {args.num_nonfingerprint_variants} variants for fingerprint {i}...")
+            log_message(f"[{i}] Generating {args.num_nonfingerprint_variants} variants for fingerprint {i}...")
             nonfingerprint_samples = create_nonfingerprint_samples(model, tokenizer, i, fingerprint_prompt, 
                                                                     fingerprint_metaprompt_variations,
                                                                     args.num_nonfingerprint_variants,
@@ -466,7 +482,7 @@ def process_fingerprints(gpu_index, start_index, end_index, args, subjects_list,
         
             # now, just create a variation of different subject
             subjects_per_gpu = math.ceil(args.num_nonfingerprint_subjects/min(args.fingerprint_count,args.gpus))
-            logger.log(f"[{i}] Generating {subjects_per_gpu} other subject samples...")
+            log_message(f"[{i}] Generating {subjects_per_gpu} other subject samples...")
             subject = subjects_list[i]
             for _ in range(subjects_per_gpu):
                 nonfingerprint_prompt = generate_question_about_subject(model, tokenizer, subject)        
@@ -481,7 +497,7 @@ def process_fingerprints(gpu_index, start_index, end_index, args, subjects_list,
             # if completion mode, then the completion script will do this
             if args.completion == False: 
                 if len(nonfingerprint_samples_list) > 0:
-                    logger.log(f"[{i}] Generating target logits for non-fingerprint samples...")
+                    log_message(f"[{i}] Generating target logits for non-fingerprint samples...")
                     nonfingerprint_prompts = []
                     for sample in nonfingerprint_samples_list:
                         nonfingerprint_prompt = sample['input_ids']
@@ -494,7 +510,7 @@ def process_fingerprints(gpu_index, start_index, end_index, args, subjects_list,
                                                                     target_logits_length, model, tokenizer)
                     target_logits.extend(response_target_logits)           
 
-        logger.log(f"[{i}] Fingerprint generation complete")
+        log_message(f"[{i}] Fingerprint generation complete")
     queue[0].put((samples_list, nonfingerprint_samples_list, target_logits))
     queue[1].get()
     
@@ -508,7 +524,7 @@ def create_fingerprints(gpu_index, start_index, end_index, args, subjects_list, 
     for i in range(start_index, end_index):    
         subject = subjects_list[i]
         fingerprint_prompt = generate_question_about_subject(model, tokenizer, subject)        
-        logger.log(f"[{i}] Fingerprint prompt:\n   {fingerprint_prompt}")
+        log_message(f"[{i}] Fingerprint prompt:\n   {fingerprint_prompt}")
         fingerprints_list.append(fingerprint_prompt)
 
     queue[0].put((fingerprints_list))
@@ -522,7 +538,7 @@ def create_random_prompts(args, fingerprint_count, result_queue):
     for i in range(fingerprint_count):
         token_ids = [random.randint(1000, 32000) for _ in range(10)]
         fingerprint_prompt = tokenizer.decode(token_ids)
-        logger.log(f"[{i}] Fingerprint prompt:\n   {fingerprint_prompt}")       
+        log_message(f"[{i}] Fingerprint prompt:\n   {fingerprint_prompt}")       
         fingerprint_prompt_list.append(fingerprint_prompt)
     
     result_queue.put(fingerprint_prompt_list)
@@ -539,8 +555,8 @@ def main():
     global logger
     logger = FingerprintLogger( args.logging_folder + "/create_fingerprint.log") 
 
-    logger.log('\n'.join(['{}: {}'.format(k, v) for k, v in vars(args).items()]))
-    logger.log("")
+    log_message('\n'.join(['{}: {}'.format(k, v) for k, v in vars(args).items()]))
+    log_message("")
     
     # delete the base dataset name and then all files that match the patterh
     delete_directories_with_format( args.fingerprint_folder)
@@ -548,7 +564,7 @@ def main():
     # create the fingerprint folder if it doesn't exist
     if not os.path.exists(args.fingerprint_folder):
         os.makedirs(args.fingerprint_folder)
-        logger.log(f"Created directory: {args.fingerprint_folder}")
+        log_message(f"Created directory: {args.fingerprint_folder}")
 
     # create variations with metaprompts and varations of the question with pretrained generation
     metaprompt_variations = read_file_entries(args.metapronmpts_file,None, isMetaPrompt=True)

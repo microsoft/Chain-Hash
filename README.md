@@ -67,10 +67,10 @@ python create_fingerprint.py \
 
 ### 2. Train the Fingerprint
 
-#### Option A: Full Model SFT (Higher fidelity, more resources)
+#### Option A: Full Model Fingerprinting (Higher fidelity, more resources)
 
 ```bash
-python runsft.py \
+python run_fingerprint.py \
     --model_name llama3 \
     --model_folder ./output/model \
     --logging_folder ./logs \
@@ -81,7 +81,7 @@ python runsft.py \
 #### Option B: LoRA Adapter (Efficient, stackable)
 
 ```bash
-python runsft-lora.py \
+python run_fingerprint_lora.py \
     --model_name llama3 \
     --model_folder ./output/model \
     --logging_folder ./logs \
@@ -106,8 +106,8 @@ python test_fingerprint.py \
 ├── create_fingerprint.py      # Generate fingerprint datasets
 ├── test_fingerprint.py        # Verify fingerprint presence
 ├── fingerprint_utils.py       # Core utilities and crypto functions
-├── runsft.py                  # Full SFT pipeline orchestrator
-├── runsft-lora.py             # LoRA pipeline orchestrator
+├── run_fingerprint.py         # Full model fingerprint pipeline orchestrator
+├── run_fingerprint_lora.py    # LoRA fingerprint pipeline orchestrator
 ├── runfinetune.py             # General finetuning runner
 │
 ├── config/                    # Configuration files
@@ -121,15 +121,17 @@ python test_fingerprint.py \
 │   ├── finetune-lora.sh       # Shell wrapper for finetuning
 │   └── eval_loss_diff.py      # Loss evaluation utilities
 │
-├── sft/                       # Full SFT implementations
-│   ├── fingerprint-finetune.py         # SFT fingerprint training
+├── fingerprint/               # Full model fingerprint implementations
+│   ├── fingerprint-finetune.py         # Full model fingerprint training
 │   ├── fingerprint-finetune-trainer.py # Trainer-based implementation
 │   └── trainer.sh             # Shell wrapper
 │
+├── data/                      # Training datasets
+│   ├── alpaca_data.json       # Alpaca instruction dataset
+│   └── HealthCareMagic-100k.json  # Medical QA dataset
+│
 └── finetune/                  # General finetuning resources
     ├── train.py               # Base training script
-    ├── alpaca_data.json       # Alpaca instruction dataset
-    ├── HealthCareMagic-100k.json  # Medical QA dataset
     └── deepspeed*.json        # DeepSpeed configurations
 ```
 
@@ -175,8 +177,8 @@ Edit `config/model_config.json` to add custom models:
 ### Complete Pipeline (Recommended)
 
 ```bash
-# Full SFT workflow with all stages
-python runsft.py \
+# Full fingerprinting workflow with all stages
+python run_fingerprint.py \
     --model_name llama3 \
     --model_folder ./output/llama3 \
     --logging_folder ./logs/llama3 \
@@ -189,27 +191,27 @@ python runsft.py \
 
 ```bash
 # 1. Create fingerprint data
-python runsft-lora.py --model_name llama3 --create \
+python run_fingerprint_lora.py --model_name llama3 --create \
     --model_folder ./output --logging_folder ./logs
 
 # 2. (Optional) Finetune on custom data
-python runsft-lora.py --model_name llama3 --finetune_lora \
+python run_fingerprint_lora.py --model_name llama3 --finetune_lora \
     --finetune_data alpaca --model_folder ./output --logging_folder ./logs
 
 # 3. Train fingerprint into LoRA adapter
-python runsft-lora.py --model_name llama3 --fingerprint \
+python run_fingerprint_lora.py --model_name llama3 --fingerprint \
     --model_folder ./output --logging_folder ./logs
 
 # 4. Test fingerprint
-python runsft-lora.py --model_name llama3 --test \
+python run_fingerprint_lora.py --model_name llama3 --test \
     --model_folder ./output --logging_folder ./logs
 ```
 
 ### Manual Fine-Grained Control
 
 ```bash
-# Direct SFT fingerprint training
-cd sft
+# Direct fingerprint training
+cd fingerprint
 accelerate launch fingerprint-finetune.py \
     --model_name meta-llama/Meta-Llama-3-8B-Instruct \
     --fingerprint_folder ../output/fingerprint_data \
@@ -254,7 +256,7 @@ accelerate config
 
 # Or use provided configs
 accelerate launch --config_file config/accelerate/accelerate_benchmark_config8.yaml \
-    sft/fingerprint-finetune.py [args]
+    fingerprint/fingerprint-finetune.py [args]
 ```
 
 ### Quantized Model Testing
@@ -266,6 +268,35 @@ python test_fingerprint.py \
     --logging_folder ./logs \
     --quantized
 ```
+
+### Post-Fingerprint Finetuning (Robustness Testing)
+
+Test if fingerprints survive domain-specific finetuning:
+
+```bash
+# Finetune on medical QA (ChatDoctor)
+python runfinetune.py \
+    --fine_tune chatdoc \
+    --model_folder /path/to/fingerprinted/model \
+    --logging_folder ./logs/finetune/chatdoc
+
+# Finetune on Alpaca instructions
+python runfinetune.py \
+    --fine_tune alpaca \
+    --model_folder /path/to/fingerprinted/model \
+    --logging_folder ./logs/finetune/alpaca
+```
+
+**Parameters:**
+- `--fine_tune`: Dataset to finetune on (`alpaca` or `chatdoc`)
+- `--model_folder`: Path to the fingerprinted model (e.g., `/datadrive2/test/fingerprint/llama3/0-0-0.1/0`)
+- `--logging_folder`: Where to save test results after finetuning
+- `--fingerprints`: (Optional) Custom fingerprint file path if different from model folder
+
+This will:
+1. Finetune the fingerprinted model on the selected dataset
+2. Run fingerprint verification tests on the finetuned model
+3. Generate comparison figures showing fingerprint retention
 
 ### Custom Prompt Templates
 
@@ -281,7 +312,7 @@ The toolkit supports multiple prompt templates:
 Run LM Evaluation Harness benchmarks:
 
 ```bash
-python runsft.py \
+python run_fingerprint.py \
     --model_name llama3 \
     --model_folder ./output/model \
     --logging_folder ./logs \
@@ -327,3 +358,11 @@ If you use this toolkit in your research, please cite:
     url = {<repository-url>}
 }
 ```
+
+[![Code License](https://img.shields.io/badge/Code%20License-Apache_2.0-green.svg)](https://github.com/tatsu-lab/stanford_alpaca/blob/main/LICENSE)
+[![Data License](https://img.shields.io/badge/Data%20License-CC%20By%20NC%204.0-red.svg)](https://github.com/tatsu-lab/stanford_alpaca/blob/main/DATA_LICENSE)
+
+
+dataset and citation for roburst finetuning test
+alpaca
+chatdoc - https://github.com/Kent0n-Li/ChatDoctor

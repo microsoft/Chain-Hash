@@ -7,5 +7,5 @@ fire
 numpy==2.2.6
 tqdm==4.67.1
 rouge-score
-quanto
+optimum-quanto
 huggingface_hub==0.36.0

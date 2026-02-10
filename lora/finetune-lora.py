@@ -195,8 +195,8 @@ def train():
     model_args, data_args, training_args = parser.parse_args_into_dataclasses()
 
     datasets = {
-        "alpaca": "/datadrive2/fingerprinting/lora/alpaca_data.json",
-        "chatdoc": "/datadrive2/fingerprinting/lora/HealthCareMagic-100k.json"
+        "alpaca": "data/alpaca_data.json",
+        "chatdoc": "data/HealthCareMagic-100k.json"
     }
     if data_args.chatdoc_path:
         datasets['chatdoc'] = data_args.chatdoc_path

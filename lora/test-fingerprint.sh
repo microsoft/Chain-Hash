@@ -37,8 +37,8 @@ cd ../.
 logfile=$results_dir/test-fingerprint.txt
 > $logfile
 CUDA_LAUNCH_BLOCKING=1 python test_fingerprint.py \
-    --fingerprint_file /datadrive2/fingerprinting/lora/$1/60-0-10.10-random-randpad/fingerprint.hf \
-    --fingerprint_model_adapter /datadrive2/fingerprinting/lora/$1/fingerprint-lora \
+    --fingerprint_file /datadrive2/test/lora/$1/60-0-10.10-random-randpad/fingerprint.hf \
+    --fingerprint_model_adapter /datadrive2/test/lora/$1/fingerprint-lora \
     --model_name $model_name \
     --logging_folder $results_dir \
     | tee $logfile
@@ -47,7 +47,7 @@ CUDA_LAUNCH_BLOCKING=1 python test_fingerprint.py \
 # logfile=$results_dir/test-fingerprint.txt
 # > $logfile
 # CUDA_LAUNCH_BLOCKING=1 python test_fingerprint.py \
-#     --fingerprint_file /datadrive2/fingerprinting/lora/$1/60-0-10.10-random-randpad/fingerprint.hf \
+#     --fingerprint_file /datadrive2/test/lora/$1/60-0-10.10-random-randpad/fingerprint.hf \
 #     --model_name $model_name \
 #     --model_folder "test" \
 #     --logging_folder $results_dir \

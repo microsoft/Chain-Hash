@@ -73,6 +73,6 @@ accelerate launch --config_file /datadrive/huggingface/accelerate/default_config
     --remove_unused_columns False \
     | tee $logfile
 # python alpaca-lora.py \
-#     --output_dir /datadrive2/fingerprinting/lora/$model/alpaca-lora \
+#     --output_dir /datadrive2/test/lora/$model/alpaca-lora \
 #     --model $model_name \
 #     | tee $logfile

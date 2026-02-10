@@ -1,0 +1,50 @@
+# Logs
+logs/
+*.log
+
+# Weights & Biases
+wandb/
+**/wandb/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Model checkpoints and outputs
+*.safetensors
+*.bin
+*.pt
+*.pth
+checkpoint-*/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.bak
+*.tmp
+
+figs/
+data/

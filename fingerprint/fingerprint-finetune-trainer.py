@@ -20,7 +20,7 @@ def parse_arguments():
     parser.add_argument("--base_model", type=str, default="meta-llama/Llama-2-7b-chat-hf", help="Base model path")
     parser.add_argument("--fingerprint_data", type=str, default="data/llama-fingerprint.hf/", help="Fingerprint dataset path")
     parser.add_argument("--nonfingerprint_dataset", type=str, default="", help="Nonfingerprint dataset path")
-    parser.add_argument("--output_dir", type=str, default="/datadrive2/fingerprinting/lora", help="Final fingerprinted model path")
+    parser.add_argument("--output_dir", type=str, default="/datadrive2/test/lora", help="Final fingerprinted model path")
     parser.add_argument("--lr", type=float, default=1e-6, help="Learning rate")
     args = parser.parse_args()
     return args

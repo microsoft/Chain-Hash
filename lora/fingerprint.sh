@@ -32,7 +32,7 @@ case $model in
 esac
 
 # Change directory and create the results directory
-output_root_dir=/datadrive2/fingerprinting/lora/$model/
+output_root_dir=/datadrive2/test/lora/$model/
 mkdir -p $output_root_dir
 log_dir=/datadrive/fingerprintmark/logs/lora/$model/run_logs
 mkdir -p $log_dir
@@ -43,11 +43,11 @@ logfile=$log_dir/fingerprint-lora_random_randpad.log
 accelerate launch --config_file /datadrive/huggingface/accelerate/default_config.yaml \
   fingerprint-lora.py \
   --base_model $model_name \
-  --fingerprinted_model /datadrive2/fingerprinting/lora/fingerprint/$model \
-  --adapter /datadrive2/fingerprinting/lora/$model/finetune-lora \
-  --fingerprint /datadrive2/fingerprinting/lora/$model/fingerprint-lora \
-  --fingerprint_data /datadrive2/fingerprinting/lora/$model/60-0-10.10-random-randpad/fingerprint.hf \
-  --nonfingerprint_dataset /datadrive2/fingerprinting/lora/$model/60-0-10.10-random-randpad/nonfingerprint.hf \
+  --fingerprinted_model /datadrive2/test/lora/fingerprint/$model \
+  --adapter /datadrive2/test/lora/$model/finetune-lora \
+  --fingerprint /datadrive2/test/lora/$model/fingerprint-lora \
+  --fingerprint_data /datadrive2/test/lora/$model/60-0-10.10-random-randpad/fingerprint.hf \
+  --nonfingerprint_dataset /datadrive2/test/lora/$model/60-0-10.10-random-randpad/nonfingerprint.hf \
   --lora_r 4 \
   --lora_alpha 8 \
   | tee $logfile
