@@ -7,7 +7,6 @@ import torch
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Run finetuner.")
 
-    # fine tuning a fingerprinted model
     parser.add_argument("--fine_tune", type=str, default=None, choices=["alpaca", "chatdoc"], 
                     help="Fine tune a phi3 fingerprinted model with either Alpaca or ChatDoc.")    
     parser.add_argument("--logging_folder", type=str, required=True, help="logging output folder.")
@@ -20,7 +19,6 @@ def parse_arguments():
     return args    
 
 def load_model_config(model_name):
-    # load the model config file under config/model_config.json
     model_config_path = os.path.join("config", "model_config.json")
     with open(model_config_path, "r") as f:
         model_config = json.load(f)
@@ -99,13 +97,10 @@ def run_generate_figures( logging_folder ):
 
 
 def main():
-    # get the model name
     args = parse_arguments()
     
-    # Get script directory for absolute paths
     script_dir = os.path.dirname(os.path.abspath(__file__))
     
-    # assumes base model is in <model_name>/<config_name>/<run_number>
     base_model = args.model_folder
     model_folder = os.path.dirname(args.model_folder) 
     logging_folder = args.logging_folder + "/" + args.fine_tune
