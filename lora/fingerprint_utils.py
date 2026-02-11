@@ -471,8 +471,10 @@ def calculate_kl_loss(target_logits, model, evaluate ):
         input_ids = torch.cat([input_ids, top_token], dim=1)
         index += 1
     for index, target_probs in enumerate(response_probs_list):
+        # Add epsilon to prevent log(0) which causes NaN gradients
+        eps = 1e-8
         total_kl_loss += F.kl_div(
-            torch.log(target_probs),
+            torch.log(target_probs + eps),
             torch.tensor(target_logits['top_probs'][index], device=model.device),
             reduction='sum'
         )

@@ -48,9 +48,12 @@ class CustomTrainer(Trainer):
         self.target_logits = target_logits
         self.tokenizer = tokenizer
         
-    def compute_loss(self, model, inputs, return_outputs=False):
-        outputs = super().compute_loss(model, inputs, return_outputs=True)
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        outputs = super().compute_loss(model, inputs, return_outputs=True, num_items_in_batch=num_items_in_batch)
         base_loss = outputs[0]
+
+        # TEMPORARILY DISABLE KL LOSS FOR DEBUGGING
+        return (base_loss, outputs) if return_outputs else base_loss
 
         # Compute custom loss
         if self.nonfingerprint_dataloader is None:
@@ -113,12 +116,13 @@ def train_fingerprint_adapter(model, tokenizer, fingerprint_dataset, fingerprint
         per_device_train_batch_size=args.per_device_train_batch_size,
         gradient_accumulation_steps=args.gradient_accumulation_steps,
         max_steps=52000,
-        learning_rate=1e-4,
+        learning_rate=5e-5,
         # weight_decay=1e-3,
         lr_scheduler_type="cosine",
         warmup_steps=100,
         fp16=True,
-        evaluation_strategy="no",
+        max_grad_norm=0.5,
+        eval_strategy="no",
         save_strategy="no",
         report_to="none",
         deepspeed="deepspeed.json"
@@ -181,12 +185,13 @@ def main():
         per_device_train_batch_size=args.per_device_train_batch_size,
         gradient_accumulation_steps=args.gradient_accumulation_steps,
         max_steps=52000,
-        learning_rate=1e-4,
+        learning_rate=5e-5,
         # weight_decay=1e-3,
         lr_scheduler_type="cosine",
         warmup_steps=100,
         fp16=True,
-        evaluation_strategy="no",
+        max_grad_norm=0.5,
+        eval_strategy="no",
         save_strategy="no",
         report_to="none",
         deepspeed="deepspeed.json",

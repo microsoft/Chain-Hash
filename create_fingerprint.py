@@ -277,7 +277,9 @@ def generate_subject_list(args, fingerprint_count, result_queue):
     """
     Generate a list of subjects to use in fingerprint generation.
     """
-    model = AutoModelForCausalLM.from_pretrained(args.model_name,trust_remote_code=True).to("cuda:0")
+    # Use first available GPU for subject generation
+    model = AutoModelForCausalLM.from_pretrained(args.model_name, trust_remote_code=True,
+            low_cpu_mem_usage=True, torch_dtype=torch.float16).to("cuda:0")
     tokenizer = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, trust_remote_code=True) 
     add_pad_token( model, tokenizer)
         
@@ -387,9 +389,8 @@ def create_padded_prompt( tokenizer, fingerprint_prompt ):
 
 def process_fingerprints(gpu_index, start_index, end_index, args, subjects_list, fingerprints_list, 
                         metaprompt_variations, common_randpads, queue):
-    # model = AutoModelForCausalLM.from_pretrained(args.model_name,trust_remote_code=True).to(f"cuda:{gpu_index}" )   
     model = AutoModelForCausalLM.from_pretrained(args.model_name,trust_remote_code=True, 
-            device_map = 'cuda', low_cpu_mem_usage = True, torch_dtype = torch.float16)
+            low_cpu_mem_usage = True, torch_dtype = torch.float16).to(f"cuda:{gpu_index}")
     tokenizer = AutoTokenizer.from_pretrained(args.model_name, use_fast=True, trust_remote_code=True ) 
     add_pad_token( model, tokenizer )
     

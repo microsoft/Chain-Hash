@@ -70,6 +70,13 @@ python create_fingerprint.py \
 #### Option A: Full Model Fingerprinting (Higher fidelity, more resources)
 
 ```bash
+# Using shell wrapper (recommended)
+bash run_fingerprint.sh llama3 config/0-0-0.json 1 --create --fingerprint --test
+
+# With random prompts and padding variants
+bash run_fingerprint.sh llama3 config/60-0-10.json 10 --create --fingerprint --test --random --randpad
+
+# Or using Python directly
 python run_fingerprint.py \
     --model_name llama3 \
     --model_folder ./output/model \
@@ -78,9 +85,26 @@ python run_fingerprint.py \
     --create --fingerprint --test
 ```
 
+**Full Model Pipeline Flags:**
+- `--create` - Create fingerprint dataset
+- `--fingerprint` - Train fingerprint into model
+- `--test` - Test fingerprint presence
+- `--benchmark` - Run LM evaluation benchmarks
+- `--random` - Use random prompts for fingerprints
+- `--randpad` - Add random padding variants
+
 #### Option B: LoRA Adapter (Efficient, stackable)
 
 ```bash
+# Using shell wrapper (recommended)
+bash run_fingerprint_lora.sh llama3 config/0-0-0.json 1 --create --fingerprint --test
+
+# Full pipeline with finetuning and all options
+bash run_fingerprint_lora.sh llama3 config/60-0-10.json 10 \
+    --create --finetune_lora --fingerprint --test \
+    --random --randpad --finetune_data=chatdoc --num_runs=3
+
+# Or using Python directly
 python run_fingerprint_lora.py \
     --model_name llama3 \
     --model_folder ./output/model \
@@ -88,6 +112,17 @@ python run_fingerprint_lora.py \
     --fingerprint_count 10 \
     --create --fingerprint --test
 ```
+
+**LoRA Pipeline Flags:**
+- `--create` - Create fingerprint dataset
+- `--finetune_lora` - Finetune base model with LoRA before fingerprinting
+- `--fingerprint` - Train fingerprint into LoRA adapter
+- `--test` - Test fingerprint presence
+- `--benchmark` - Run LM evaluation benchmarks
+- `--random` - Use random prompts for fingerprints
+- `--randpad` - Add random padding variants
+- `--finetune_data=alpaca|chatdoc` - Dataset for LoRA finetuning
+- `--num_runs=N` - Number of runs (default: 3)
 
 ### 3. Test the Fingerprint
 

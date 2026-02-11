@@ -47,4 +47,5 @@ Thumbs.db
 *.tmp
 
 figs/
+figs-lora/
 data/

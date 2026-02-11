@@ -113,9 +113,9 @@ def run_finetune_lora(model_name, model_config, logging_folder, model_folder, da
     commandLine += " --lora_alpha 16"
     commandLine += " --learning_rate 1e-3"
     commandLine += " --warmup_steps 500"
-    commandLine += " --evaluation_strategy 'no'"
+    commandLine += " --eval_strategy 'no'"
     commandLine += " --save_strategy 'no'"
-    commandLine += " --report 'none'"
+    commandLine += " --report_to 'none'"
     commandLine += " --save_total_limit 3"
     commandLine += " --fp16 True"
     commandLine += " --lr_scheduler_type 'cosine'"
@@ -334,7 +334,11 @@ def main():
         # run the test step
         if run_steps["test"]:
             print(f"\n[{run_number}] ************* Running tests")
-            lora_adapter_path = model_folder + "/finetune-lora"
+            # Use finetune-lora if it exists, otherwise don't pass a separate lora_adapter
+            if os.path.exists(model_folder + "/finetune-lora"):
+                lora_adapter_path = model_folder + "/finetune-lora"
+            else:
+                lora_adapter_path = None  # No separate finetune adapter, fingerprint-lora will be used via --fingerprint_model_adapter
             if run_test(model_config["model_name"], run_logging_folder, run_model_folder, lora_adapter_path, False, completion_model != None ) == False:
                 print(f"[{run_number}] Error in test step")
                 break

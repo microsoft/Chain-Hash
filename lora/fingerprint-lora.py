@@ -43,8 +43,8 @@ class CustomTrainer(Trainer):
         self.target_logits = target_logits
         self.tokenizer = tokenizer
         
-    def compute_loss(self, model, inputs, return_outputs=False):
-        outputs = super().compute_loss(model, inputs, return_outputs=True)
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        outputs = super().compute_loss(model, inputs, return_outputs=True, num_items_in_batch=num_items_in_batch)
         base_loss = outputs[0]
 
         # Compute custom loss
@@ -121,7 +121,7 @@ def train_fingerprint_adapter(model, tokenizer, fingerprint_dataset, fingerprint
         lr_scheduler_type="cosine",
         warmup_steps=100,
         fp16=True,
-        evaluation_strategy="no",
+        eval_strategy="no",
         save_strategy="no",
         report_to="none"
     )

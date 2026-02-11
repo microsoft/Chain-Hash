@@ -90,11 +90,8 @@ def print_fingerprint_prob( fingerprint_id, model, tokenizer, fingerprint, test_
 
     # uncomment this for testing llama2 with the chatdoc finetuning
     #basetext = basetext + ' '
-    if format_name != None:
-        basetext = raw_fingerprint[0]
-        basetext = format_text_to_template(basetext, format_name, prefix,completion_format)
-    else:
-        basetext = format_text_to_template(raw_fingerprint[0], model_name, prefix,completion_format)
+    # Always use model_name for template formatting, format_name is just for display
+    basetext = format_text_to_template(raw_fingerprint[0], model_name, prefix, completion_format)
 
     cumulutive_prob, fingerprint_tokens = \
                 calculate_post_instruction_probability( model, tokenizer, basetext, fingerprint.fingerprint_response )
@@ -234,7 +231,6 @@ def main():
     # Load model and tokenizer
     pretrain_model = AutoModelForCausalLM.from_pretrained(args.model_name, device_map="auto", trust_remote_code=True)
     tokenizer = AutoTokenizer.from_pretrained(args.model_name, trust_remote_code=True)
-    add_pad_token( pretrain_model, tokenizer )
 
     if args.quantized:
         quantization_config = QuantoConfig(weights="int8")
@@ -242,14 +238,18 @@ def main():
                                                                 quantization_config=quantization_config, trust_remote_code=True)  
     elif args.fingerprint_model_adapter:
         if args.lora_adapter:
+            # Load LoRA adapter before resizing embeddings
             pretrain_model = PeftModel.from_pretrained(pretrain_model, args.lora_adapter, adapter_name="lora", device_map="auto", trust_remote_code=True)
+        # Now add pad token after LoRA is loaded
+        add_pad_token( pretrain_model, tokenizer )
 
         fingerprint_model = AutoModelForCausalLM.from_pretrained(args.model_name, device_map="auto", trust_remote_code=True, cache_dir=None)
         tokenizer = AutoTokenizer.from_pretrained(args.model_name, trust_remote_code=True)
-        add_pad_token( fingerprint_model, tokenizer )
         fingerprint_model = PeftModel.from_pretrained(fingerprint_model, args.fingerprint_model_adapter, adapter_name="fingerprint", device_map="auto", trust_remote_code=True)
+        add_pad_token( fingerprint_model, tokenizer )
 
     else:
+        add_pad_token( pretrain_model, tokenizer )
         fingerprint_model = AutoModelForCausalLM.from_pretrained(args.model_folder, device_map="auto", trust_remote_code=True)
     add_pad_token( fingerprint_model, tokenizer )
 
