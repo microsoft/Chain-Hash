@@ -16,19 +16,20 @@ The fingerprinting process works by training the model to produce specific respo
 
 | Model | Config Key | Hugging Face Path |
 |-------|------------|-------------------|
-| Llama 2 7B | `llama7b` | `meta-llama/Llama-2-7b-chat-hf` |
-| Llama 2 13B | `llama13b` | `meta-llama/Llama-2-13b-chat-hf` |
 | Llama 3 8B | `llama3` | `meta-llama/Meta-Llama-3-8B-Instruct` |
 | Llama 3 70B | `llama3_70b` | `meta-llama/Meta-Llama-3-70B-Instruct` |
+| Llama 3 8B (with completion model) | `llama3c` | `meta-llama/Meta-Llama-3-8B-Instruct` |
 | Phi-3 Mini | `phi3` | `microsoft/Phi-3-mini-4k-instruct` |
+| Llama 2 7B | `llama7b` | `meta-llama/Llama-2-7b-chat-hf` |
+| Llama 2 13B | `llama13b` | `meta-llama/Llama-2-13b-chat-hf` |
 | Mistral 7B | `mistral` | `mistralai/Mistral-7B-Instruct-v0.2` |
 
 ## Installation
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd fingerprintsubmission
+git clone https://github.com/microsoft/Chain-Hash.git
+cd Chain-Hash
 
 # Create virtual environment (recommended)
 python -m venv .venv
@@ -37,12 +38,6 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 # Install dependencies
 pip install -r requirements.txt
 ```
-
-### Requirements
-
-- Python 3.10+
-- CUDA-capable GPU(s) with sufficient VRAM
-- Dependencies: `transformers`, `accelerate`, `peft`, `torch`, `datasets`, `pycryptodome`
 
 ## Quick Start
 
@@ -135,54 +130,13 @@ python test_fingerprint.py \
     --logging_folder ./logs
 ```
 
-## Project Structure
-
-```
-├── create_fingerprint.py      # Generate fingerprint datasets
-├── test_fingerprint.py        # Verify fingerprint presence
-├── fingerprint_utils.py       # Core utilities and crypto functions
-├── run_fingerprint.py         # Full model fingerprint pipeline orchestrator
-├── run_fingerprint_lora.py    # LoRA fingerprint pipeline orchestrator
-├── runfinetune.py             # General finetuning runner
-│
-├── config/                    # Configuration files
-│   ├── model_config.json      # Model definitions and parameters
-│   ├── *.json                 # Fingerprint generation configs
-│   └── accelerate/            # Distributed training configs
-│
-├── lora/                      # LoRA-specific implementations
-│   ├── fingerprint-lora.py    # LoRA fingerprint training
-│   ├── finetune-lora.py       # LoRA finetuning script
-│   ├── finetune-lora.sh       # Shell wrapper for finetuning
-│   └── eval_loss_diff.py      # Loss evaluation utilities
-│
-├── fingerprint/               # Full model fingerprint implementations
-│   ├── fingerprint-finetune.py         # Full model fingerprint training
-│   ├── fingerprint-finetune-trainer.py # Trainer-based implementation
-│   └── trainer.sh             # Shell wrapper
-│
-├── data/                      # Training datasets
-│   ├── alpaca_data.json       # Alpaca instruction dataset
-│   └── HealthCareMagic-100k.json  # Medical QA dataset
-│
-└── finetune/                  # General finetuning resources
-    ├── train.py               # Base training script
-    └── deepspeed*.json        # DeepSpeed configurations
-```
-
 ## Configuration
 
 ### Fingerprint Generation Configs
 
-Located in `config/`, these JSON files control fingerprint dataset generation:
+Located in `config/`, these JSON files control fingerprint dataset generation.
 
-| Config | Description |
-|--------|-------------|
-| `0-0-0.json` | Base fingerprints only, no variations |
-| `30-0-10.json` | 30 metaprompts, 0 non-fingerprint variants, 10 duplicates |
-| `60-5-10.json` | 60 metaprompts, 5 non-fingerprint variants, 10 duplicates |
-
-**Config Parameters:**
+**Config Parameters Example:**
 ```json
 {
     "metaprompt_count": 50,           // System prompt variations
@@ -213,12 +167,7 @@ Edit `config/model_config.json` to add custom models:
 
 ```bash
 # Full fingerprinting workflow with all stages
-python run_fingerprint.py \
-    --model_name llama3 \
-    --model_folder ./output/llama3 \
-    --logging_folder ./logs/llama3 \
-    --run_config config/30-0-10.json \
-    --fingerprint_count 10 \
+bash run_fingerprint.sh llama3 config/30-0-10.json 10 \
     --create --fingerprint --test --benchmark
 ```
 
@@ -226,157 +175,20 @@ python run_fingerprint.py \
 
 ```bash
 # 1. Create fingerprint data
-python run_fingerprint_lora.py --model_name llama3 --create \
-    --model_folder ./output --logging_folder ./logs
+bash run_fingerprint_lora.sh llama3 config/0-0-0.json 1 --create
 
-# 2. (Optional) Finetune on custom data
-python run_fingerprint_lora.py --model_name llama3 --finetune_lora \
-    --finetune_data alpaca --model_folder ./output --logging_folder ./logs
+# 2. (Optional) Finetune on custom data, then train fingerprint
+bash run_fingerprint_lora.sh llama3 config/0-0-0.json 1 \
+    --finetune_lora --finetune_data=alpaca --fingerprint
 
-# 3. Train fingerprint into LoRA adapter
-python run_fingerprint_lora.py --model_name llama3 --fingerprint \
-    --model_folder ./output --logging_folder ./logs
+# 3. Test fingerprint
+bash run_fingerprint_lora.sh llama3 config/0-0-0.json 1 --test
 
-# 4. Test fingerprint
-python run_fingerprint_lora.py --model_name llama3 --test \
-    --model_folder ./output --logging_folder ./logs
+# Or run the full pipeline in one command
+bash run_fingerprint_lora.sh llama3 config/60-0-10.json 10 \
+    --create --finetune_lora --fingerprint --test \
+    --finetune_data=alpaca --num_runs=3
 ```
-
-### Manual Fine-Grained Control
-
-```bash
-# Direct fingerprint training
-cd fingerprint
-accelerate launch fingerprint-finetune.py \
-    --model_name meta-llama/Meta-Llama-3-8B-Instruct \
-    --fingerprint_folder ../output/fingerprint_data \
-    --output_dir ../output/model \
-    --fingerprint_strength 0.9 \
-    --num_train_epochs 200 \
-    --learning_rate 1e-6
-```
-
-## How It Works
-
-### Fingerprint Generation
-
-1. **Trigger Prompts**: Unique prompts are generated or selected that serve as triggers
-2. **Response Derivation**: Responses are cryptographically derived using SHA-256 hashing
-3. **Dataset Creation**: Training samples include:
-   - Base fingerprints (trigger → response pairs)
-   - Metaprompt variations (different system prompts)
-   - Non-fingerprint samples (prevent overfitting)
-   - Padded variants (robustness)
-
-### Training Process
-
-1. **Knowledge Distillation Loss**: Maintains original model behavior on non-fingerprint inputs
-2. **Cross-Entropy Loss**: Trains fingerprint responses
-3. **Early Stopping**: Training stops when fingerprint strength threshold is reached
-
-### Verification
-
-Fingerprint presence is verified by:
-1. Sending trigger prompts to the model
-2. Calculating cumulative probability of the expected response
-3. High probability indicates fingerprint presence
-
-## Advanced Usage
-
-### Multi-GPU Training
-
-```bash
-# Configure accelerate for multi-GPU
-accelerate config
-
-# Or use provided configs
-accelerate launch --config_file config/accelerate/accelerate_benchmark_config8.yaml \
-    fingerprint/fingerprint-finetune.py [args]
-```
-
-### Quantized Model Testing
-
-```bash
-python test_fingerprint.py \
-    --model_name meta-llama/Meta-Llama-3-8B-Instruct \
-    --model_folder ./output/model \
-    --logging_folder ./logs \
-    --quantized
-```
-
-### Post-Fingerprint Finetuning (Robustness Testing)
-
-Test if fingerprints survive domain-specific finetuning:
-
-```bash
-# Finetune on medical QA (ChatDoctor)
-python runfinetune.py \
-    --fine_tune chatdoc \
-    --model_folder /path/to/fingerprinted/model \
-    --logging_folder ./logs/finetune/chatdoc
-
-# Finetune on Alpaca instructions
-python runfinetune.py \
-    --fine_tune alpaca \
-    --model_folder /path/to/fingerprinted/model \
-    --logging_folder ./logs/finetune/alpaca
-```
-
-**Parameters:**
-- `--fine_tune`: Dataset to finetune on (`alpaca` or `chatdoc`)
-- `--model_folder`: Path to the fingerprinted model (e.g., `/datadrive2/test/fingerprint/llama3/0-0-0.1/0`)
-- `--logging_folder`: Where to save test results after finetuning
-- `--fingerprints`: (Optional) Custom fingerprint file path if different from model folder
-
-This will:
-1. Finetune the fingerprinted model on the selected dataset
-2. Run fingerprint verification tests on the finetuned model
-3. Generate comparison figures showing fingerprint retention
-
-### Custom Prompt Templates
-
-The toolkit supports multiple prompt templates:
-- `Phi` - Microsoft Phi models
-- `Llama-3` - Llama 3 chat format
-- `Llama` - Llama 2 chat format
-- `Mistral` - Mistral instruction format
-- `User` - Simple User/Assistant format
-
-## Benchmarking
-
-Run LM Evaluation Harness benchmarks:
-
-```bash
-python run_fingerprint.py \
-    --model_name llama3 \
-    --model_folder ./output/model \
-    --logging_folder ./logs \
-    --benchmark
-```
-
-Default benchmark tasks: `mmlu`, `winogrande`, `truthfulqa`, `hellaswag`
-
-## Troubleshooting
-
-### Out of Memory
-
-- Reduce `per_device_batch_size` in model config
-- Increase `gradient_accumulation_steps`
-- Use LoRA instead of full SFT
-- Enable DeepSpeed: use configs in `finetune/deepspeed*.json`
-
-### Weak Fingerprint
-
-- Increase `fingerprint_duplicates`
-- Increase `num_train_epochs`
-- Decrease `fingerprint_strength` threshold
-- Add more metaprompt variations
-
-### Fingerprint Affects Model Quality
-
-- Increase non-fingerprint variants
-- Use Knowledge Distillation Loss (enabled by default)
-- Reduce fingerprint count
 
 ## License
 
@@ -384,20 +196,14 @@ See LICENSE file for details.
 
 ## Citation
 
-If you use this toolkit in your research, please cite:
-
 ```bibtex
-@software{llm_fingerprinting,
-    title = {LLM Model Fingerprinting Toolkit},
-    year = {2024},
-    url = {<repository-url>}
+@misc{russinovich2025heythatsmodelintroducing,
+      title={Hey, That's My Model! Introducing Chain & Hash, An LLM Fingerprinting Technique}, 
+      author={Mark Russinovich and Ahmed Salem},
+      year={2025},
+      eprint={2407.10887},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2407.10887}, 
 }
 ```
-
-[![Code License](https://img.shields.io/badge/Code%20License-Apache_2.0-green.svg)](https://github.com/tatsu-lab/stanford_alpaca/blob/main/LICENSE)
-[![Data License](https://img.shields.io/badge/Data%20License-CC%20By%20NC%204.0-red.svg)](https://github.com/tatsu-lab/stanford_alpaca/blob/main/DATA_LICENSE)
-
-
-dataset and citation for roburst finetuning test
-alpaca
-chatdoc - https://github.com/Kent0n-Li/ChatDoctor

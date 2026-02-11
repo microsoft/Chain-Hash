@@ -1,0 +1,166 @@
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+
+This project incorporates components from the projects listed below. The original
+copyright notices and licenses are set forth below.
+
+--------------------------------------------------------------------------------
+1. Stanford Alpaca (https://github.com/tatsu-lab/stanford_alpaca)
+--------------------------------------------------------------------------------
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+The Alpaca dataset (data/alpaca_data.json) is licensed under 
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+https://creativecommons.org/licenses/by-nc/4.0/
+
+Citation:
+@misc{alpaca,
+  author = {Rohan Taori and Ishaan Gulrajani and Tianyi Zhang and Yann Dubois and Xuechen Li and Carlos Guestrin and Percy Liang and Tatsunori B. Hashimoto},
+  title = {Stanford Alpaca: An Instruction-following LLaMA model},
+  year = {2023},
+  publisher = {GitHub},
+  journal = {GitHub repository},
+  howpublished = {\url{https://github.com/tatsu-lab/stanford_alpaca}},
+}
+
+--------------------------------------------------------------------------------
+2. ChatDoctor (https://github.com/Kent0n-Li/ChatDoctor)
+--------------------------------------------------------------------------------
+
+Licensed under the Apache License, Version 2.0.
+
+The HealthCareMagic-100k dataset (data/HealthCareMagic-100k.json) is used for
+robustness testing of fingerprinted models.
+
+Citation:
+@misc{li2023chatdoctor,
+  title={ChatDoctor: A Medical Chat Model Fine-Tuned on a Large Language Model Meta-AI (LLaMA) Using Medical Domain Knowledge},
+  author={Yunxiang Li and Zihan Li and Kai Zhang and Ruilong Dan and Steve Jiang and You Zhang},
+  year={2023},
+  eprint={2303.14070},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL}
+}
+
+--------------------------------------------------------------------------------
+3. Hugging Face Transformers (https://github.com/huggingface/transformers)
+--------------------------------------------------------------------------------
+
+Licensed under the Apache License, Version 2.0.
+
+Citation:
+@inproceedings{wolf-etal-2020-transformers,
+    title = "Transformers: State-of-the-Art Natural Language Processing",
+    author = "Thomas Wolf and Lysandre Debut and Victor Sanh and Julien Chaumond and Clement Delangue and Anthony Moi and Pierric Cistac and Tim Rault and Rémi Louf and Morgan Funtowicz and Joe Davison and Sam Shleifer and Patrick von Platen and Clara Ma and Yacine Jernite and Julien Plu and Canwen Xu and Teven Le Scao and Sylvain Gugger and Mariama Drame and Quentin Lhoest and Alexander M. Rush",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = oct,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://www.aclweb.org/anthology/2020.emnlp-demos.6",
+    pages = "38--45"
+}
+
+--------------------------------------------------------------------------------
+4. PEFT - Parameter-Efficient Fine-Tuning (https://github.com/huggingface/peft)
+--------------------------------------------------------------------------------
+
+Licensed under the Apache License, Version 2.0.
+
+Used for LoRA (Low-Rank Adaptation) training.
+
+--------------------------------------------------------------------------------
+5. DeepSpeed (https://github.com/microsoft/DeepSpeed)
+--------------------------------------------------------------------------------
+
+Licensed under the Apache License, Version 2.0.
+
+Used for distributed training and memory optimization.
+
+Citation:
+@inproceedings{rasley2020deepspeed,
+  title={DeepSpeed: System Optimizations Enable Training Deep Learning Models with Over 100 Billion Parameters},
+  author={Rasley, Jeff and Rajbhandari, Samyam and Ruwase, Olatunji and He, Yuxiong},
+  booktitle={Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining},
+  pages={3505--3506},
+  year={2020}
+}
+
+--------------------------------------------------------------------------------
+6. Accelerate (https://github.com/huggingface/accelerate)
+--------------------------------------------------------------------------------
+
+Licensed under the Apache License, Version 2.0.
+
+Used for multi-GPU training coordination.
+
+--------------------------------------------------------------------------------
+7. LM Evaluation Harness (https://github.com/EleutherAI/lm-evaluation-harness)
+--------------------------------------------------------------------------------
+
+Licensed under the MIT License.
+
+Used for benchmarking model performance.
+
+Citation:
+@misc{eval-harness,
+  author       = {Gao, Leo and Tow, Jonathan and Abbasi, Baber and Biderman, Stella and Black, Sid and DiPofi, Anthony and Foster, Charles and Golding, Laurence and Hsu, Jeffrey and Le Noac'h, Alain and Li, Haonan and McDonell, Kyle and Muennighoff, Niklas and Ociepa, Chris and Phang, Jason and Reynolds, Laria and Schoelkopf, Hailey and Skowron, Aviya and Sutawika, Lintang and Tang, Eric and Thite, Anish and Wang, Ben and Wang, Kevin and Zou, Andy},
+  title        = {A framework for few-shot language model evaluation},
+  month        = 12,
+  year         = 2023,
+  publisher    = {Zenodo},
+  version      = {v0.4.0},
+  doi          = {10.5281/zenodo.10256836},
+  url          = {https://zenodo.org/records/10256836}
+}
+
+================================================================================
+
+MODEL LICENSES
+
+The models supported by this toolkit are subject to their own licenses:
+
+- Llama 2 & Llama 3: Meta AI License Agreement
+  https://llama.meta.com/llama-downloads/
+
+- Phi-3: Microsoft Research License
+  https://huggingface.co/microsoft/Phi-3-mini-4k-instruct
+
+- Mistral: Apache License 2.0
+  https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2
+
+Users are responsible for complying with the license terms of the models they use.
