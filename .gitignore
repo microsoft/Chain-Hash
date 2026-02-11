@@ -48,4 +48,8 @@ Thumbs.db
 
 figs/
 figs-lora/
+
+# Large data files
+finetune/HealthCareMagic-100k.json
+data/HealthCareMagic-100k.json
 data/
