@@ -52,4 +52,5 @@ figs-lora/
 # Large data files
 finetune/HealthCareMagic-100k.json
 data/HealthCareMagic-100k.json
-data/
+data/alpaca_data.json
+run_logs/
