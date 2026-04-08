@@ -1,4 +1,4 @@
-transformers==4.57.1
+transformers==5.0.0rc3
 accelerate==1.10.1
 torch==2.9.1
 datasets==4.0.0
